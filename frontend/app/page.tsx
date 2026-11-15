@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
 
 const API = "http://localhost:5000/api";
 
@@ -100,7 +101,7 @@ type Section =
   | "reservations";
 
 function formatDate(value: string | null) {
-  if (!value) return "â€”";
+  if (!value) return "—";
 
   const date = new Date(value);
 
@@ -728,14 +729,14 @@ async function handleAddBook(e: FormEvent<HTMLFormElement>) {
   });
 
   const navigation: { id: Section; label: string; icon: string }[] = [
-    { id: "overview", label: "Overview", icon: "âŒ‚" },
-    { id: "books", label: "Book Catalogue", icon: "â–¤" },
-    { id: "members", label: "Members", icon: "â™™" },
-    { id: "demand", label: "Demand Analysis", icon: "â–¥" },
-    { id: "recommendations", label: "Recommendations", icon: "âœ§" },
-    { id: "loans", label: "Loans & Returns", icon: "â‡„" },
-    { id: "reservations", label: "Reservations & Overdue", icon: "â—·" },
-  ];
+  { id: "overview", label: "Overview", icon: "\u{1F4CA}" },
+  { id: "books", label: "Book Catalogue", icon: "\u{1F4DA}" },
+  { id: "members", label: "Members", icon: "\u{1F465}" },
+  { id: "demand", label: "Demand Analysis", icon: "\u{1F4C8}" },
+  { id: "recommendations", label: "Recommendations", icon: "\u{2728}" },
+  { id: "loans", label: "Loans & Returns", icon: "\u{1F4D6}" },
+  { id: "reservations", label: "Reservations & Overdue", icon: "\u{1F514}" },
+];
 
 
   // Login screen
@@ -824,21 +825,18 @@ async function handleAddBook(e: FormEvent<HTMLFormElement>) {
               Are you a library member?
             </p>
 
-            <a
-              href="/login"
-              className="mt-2 inline-block font-semibold text-cyan-700 hover:underline"
-            >
-              Member Login â†’
-            </a>
+            <Link href="/login" className="mt-2 inline-block font-semibold text-cyan-700 hover:underline">
+  Member Login →
+</Link>
 
             <p className="mt-5 text-sm text-slate-600">
               New to the library?{" "}
-              <a
-                href="/register"
-                className="font-semibold text-cyan-700 hover:underline"
-              >
-                Register here
-              </a>
+              <Link
+  href="/register"
+  className="font-semibold text-cyan-700 hover:underline"
+>
+  Register here
+</Link>
             </p>
 
           </div>
@@ -958,7 +956,7 @@ async function handleAddBook(e: FormEvent<HTMLFormElement>) {
                       Issue books, view loan records and process returns.
                     </p>
                     <p className="mt-4 font-semibold text-cyan-700">
-                      Open section â†’
+                      Open section →
                     </p>
                   </button>
 
@@ -976,7 +974,7 @@ async function handleAddBook(e: FormEvent<HTMLFormElement>) {
                       Monitor reservations, queue positions and overdue books.
                     </p>
                     <p className="mt-4 font-semibold text-cyan-700">
-                      Open section â†’
+                      Open section →
                     </p>
                   </button>
                 </div>
@@ -1058,7 +1056,7 @@ async function handleAddBook(e: FormEvent<HTMLFormElement>) {
                           <td className="p-3 font-medium">{book.title}</td>
                           <td className="p-3">{book.author}</td>
                           <td className="p-3">{book.category}</td>
-                          <td className="p-3">{book.publication_year || "â€”"}</td>
+                          <td className="p-3">{book.publication_year || "—"}</td>
                         </tr>
                       ))}
 
@@ -1317,8 +1315,8 @@ async function handleAddBook(e: FormEvent<HTMLFormElement>) {
                         <tr key={member.member_id} className="border-b">
                           <td className="p-3">{member.member_id}</td>
                           <td className="p-3 font-medium">{member.full_name}</td>
-                          <td className="p-3">{member.email || "â€”"}</td>
-                          <td className="p-3">{member.department || "â€”"}</td>
+                          <td className="p-3">{member.email || "—"}</td>
+                          <td className="p-3">{member.department || "—"}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -1349,12 +1347,12 @@ async function handleAddBook(e: FormEvent<HTMLFormElement>) {
                         <div>
                           <p className="font-semibold">{item.title}</p>
                           <p className="text-xs text-slate-500">
-                            {item.category} Â· {item.author}
+                            {item.category} · {item.author}
                           </p>
                         </div>
 
                         <p className="text-sm text-slate-500">
-                          {item.request_count} requests Â· {item.loan_count} loans
+                          {item.request_count} requests · {item.loan_count} loans
                         </p>
                       </div>
 
@@ -1463,7 +1461,7 @@ async function handleAddBook(e: FormEvent<HTMLFormElement>) {
                           <p className="mb-2 text-sm font-semibold">Why this book?</p>
                           <ul className="space-y-1 text-sm text-slate-600">
                             {book.reasons.map((reason) => (
-                              <li key={reason}>âœ“ {reason}</li>
+                              <li key={reason}>✓ {reason}</li>
                             ))}
                           </ul>
                         </div>
@@ -1743,7 +1741,7 @@ async function handleAddBook(e: FormEvent<HTMLFormElement>) {
                               {formatDate(reservation.reservation_date)}
                             </td>
                             <td className="p-3">
-                              {reservation.queue_position ?? "â€”"}
+                              {reservation.queue_position ?? "—"}
                             </td>
                             <td className="p-3">
                               <StatusBadge status={reservation.status} />

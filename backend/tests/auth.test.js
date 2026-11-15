@@ -6,16 +6,17 @@ const BASE_URL = 'http://localhost:5000/api';
 let passed = 0;
 let failed = 0;
 
+const TEST_MEMBER = {
+    full_name: 'Test Member',
+    email: 'testmember@example.com',
+    password: 'TestMember123'
+};
+
 async function request(path, method = 'GET', body = null, token = null) {
     const headers = {};
 
-    if (body) {
-        headers['Content-Type'] = 'application/json';
-    }
-
-    if (token) {
-        headers.Authorization = `Bearer ${token}`;
-    }
+    if (body) headers['Content-Type'] = 'application/json';
+    if (token) headers.Authorization = `Bearer ${token}`;
 
     const response = await fetch(`${BASE_URL}${path}`, {
         method,
@@ -24,7 +25,6 @@ async function request(path, method = 'GET', body = null, token = null) {
     });
 
     const data = await response.json();
-
     return { status: response.status, data };
 }
 
@@ -88,29 +88,21 @@ async function runTests() {
         })
     );
 
-    // 5. Register Rahul (member ID 2)
-    await test('TEST 5: Valid MEMBER registration', 201, () =>
-        request('/auth/register', 'POST', {
-            full_name: 'Rahul Verma',
-            email: 'rahul@example.com',
-            password: 'Rahul12345'
-        })
+    // 5. Register an existing library member without an account
+    const registration = await test(
+        'TEST 5: Valid MEMBER registration',
+        201,
+        () => request('/auth/register', 'POST', TEST_MEMBER)
     );
 
     // 6. Duplicate registration
     await test('TEST 6: Duplicate registration', 409, () =>
-        request('/auth/register', 'POST', {
-            full_name: 'Rahul Verma',
-            email: 'rahul@example.com',
-            password: 'Rahul12345'
-        })
+        request('/auth/register', 'POST', TEST_MEMBER)
     );
 
     // 7. Admin login
-    const adminLogin = await test(
-        'TEST 7: ADMIN login',
-        200,
-        () => request('/auth/login', 'POST', {
+    const adminLogin = await test('TEST 7: ADMIN login', 200, () =>
+        request('/auth/login', 'POST', {
             email: process.env.ADMIN_EMAIL,
             password: process.env.ADMIN_PASSWORD
         })
@@ -160,13 +152,11 @@ async function runTests() {
         request('/auth/member-test', 'GET', null, adminToken)
     );
 
-    // 15. Rahul login
-    const memberLogin = await test(
-        'TEST 15: MEMBER login',
-        200,
-        () => request('/auth/login', 'POST', {
-            email: 'rahul@example.com',
-            password: 'Rahul12345'
+    // 15. Member login
+    const memberLogin = await test('TEST 15: MEMBER login', 200, () =>
+        request('/auth/login', 'POST', {
+            email: TEST_MEMBER.email,
+            password: TEST_MEMBER.password
         })
     );
 
@@ -187,6 +177,8 @@ async function runTests() {
         await test('TEST 18: MEMBER denied admin-test', 403, () =>
             request('/auth/admin-test', 'GET', null, memberToken)
         );
+    } else {
+        console.log('\nMEMBER token tests skipped because login failed.');
     }
 
     console.log('\n========== FINAL AUTHENTICATION RESULT ==========');
@@ -194,9 +186,7 @@ async function runTests() {
     console.log(`Failed: ${failed}`);
     console.log(`Total: ${passed + failed}`);
 
-    if (failed > 0) {
-        process.exitCode = 1;
-    }
+    if (failed > 0) process.exitCode = 1;
 }
 
 runTests().catch(error => {

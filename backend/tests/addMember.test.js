@@ -3,11 +3,23 @@ require('dotenv').config();
 
 const BASE_URL = 'http://localhost:5000/api';
 
+// Generate a unique email for every test execution
+const uniqueId = Date.now();
+
+const TEST_MEMBER = {
+    full_name: `Automated Test Member ${uniqueId}`,
+    email: `testmember${uniqueId}@example.com`,
+    department: 'Computer Science'
+};
+
 async function runTests() {
+    let passed = 0;
+    let failed = 0;
+
     console.log('\n========== ADD MEMBER TESTS ==========\n');
 
     try {
-        // 1. Login as ADMIN
+        // TEST 1: ADMIN LOGIN
         const loginResponse = await fetch(`${BASE_URL}/auth/login`, {
             method: 'POST',
             headers: {
@@ -21,65 +33,104 @@ async function runTests() {
 
         const loginData = await loginResponse.json();
 
-        if (!loginResponse.ok) {
+        if (!loginResponse.ok || !loginData.token) {
             throw new Error('ADMIN login failed.');
         }
 
         const token = loginData.token;
 
-        console.log('ADMIN login: PASS');
+        console.log('TEST 1: ADMIN login');
+        console.log('PASS');
+        passed++;
 
-        // 2. Add a new member
+        // TEST 2: ADD NEW MEMBER
         const memberResponse = await fetch(`${BASE_URL}/members`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 Authorization: `Bearer ${token}`
             },
-            body: JSON.stringify({
-                full_name: 'Test Member',
-                email: 'testmember@example.com',
-                department: 'Computer Science'
-            })
+            body: JSON.stringify(TEST_MEMBER)
         });
 
         const memberData = await memberResponse.json();
 
-        console.log('Add Member HTTP Status:', memberResponse.status);
+        console.log('\nTEST 2: Add new member');
+        console.log('HTTP Status:', memberResponse.status);
         console.log('Response:', memberData);
 
         if (memberResponse.status === 201) {
-            console.log('\nPASS: Member added successfully.');
-            console.log('New Member ID:', memberData.member_id);
-        } else if (memberResponse.status === 409) {
-            console.log('\nMember already exists. Duplicate protection works.');
+            console.log('PASS: Member added successfully.');
+            passed++;
         } else {
-            throw new Error(memberData.message || 'Member creation failed.');
+            console.log('FAIL: Member could not be added.');
+            failed++;
         }
 
-        // 3. Verify member appears in the member list
-        const listResponse = await fetch(`${BASE_URL}/members`, {
-            headers: {
-                Authorization: `Bearer ${token}`
+        // TEST 3: VERIFY MEMBER IN LIST
+        if (memberResponse.status === 201) {
+            const listResponse = await fetch(`${BASE_URL}/members`, {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            const listData = await listResponse.json();
+
+            const members = Array.isArray(listData)
+                ? listData
+                : listData.members || [];
+
+            const found = members.some(
+                member => member.email === TEST_MEMBER.email
+            );
+
+            console.log('\nTEST 3: Verify member in member list');
+
+            if (listResponse.ok && found) {
+                console.log('PASS: New member appears in member list.');
+                passed++;
+            } else {
+                console.log('FAIL: New member not found.');
+                failed++;
             }
-        });
 
-        const members = await listResponse.json();
+            // TEST 4: DUPLICATE MEMBER
+            const duplicateResponse = await fetch(`${BASE_URL}/members`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify(TEST_MEMBER)
+            });
 
-        const found = members.some(
-            member => member.email === 'testmember@example.com'
-        );
+            console.log('\nTEST 4: Duplicate member registration');
+            console.log('HTTP Status:', duplicateResponse.status);
 
-        if (found) {
-            console.log('PASS: New member appears in member list.');
+            if (duplicateResponse.status === 409) {
+                console.log('PASS: Duplicate member correctly rejected.');
+                passed++;
+            } else {
+                console.log('FAIL: Duplicate member was not rejected.');
+                failed++;
+            }
         } else {
-            throw new Error('New member was not found in member list.');
+            console.log('\nTEST 3 and TEST 4 skipped because member creation failed.');
         }
-
-        console.log('\n========== TEST EXECUTION COMPLETE ==========');
 
     } catch (error) {
-        console.error('\nTEST FAILED:', error.message);
+        console.error('\nTEST ERROR:', error.message);
+        failed++;
+    }
+
+    console.log('\n========== FINAL ADD MEMBER RESULT ==========');
+    console.log(`Passed: ${passed}`);
+    console.log(`Failed: ${failed}`);
+    console.log(`Total: ${passed + failed}`);
+
+    if (failed > 0) {
+        process.exitCode = 1;
     }
 }
 

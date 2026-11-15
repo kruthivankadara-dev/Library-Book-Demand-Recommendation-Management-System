@@ -5,6 +5,10 @@ const BASE_URL = 'http://localhost:5000/api/loans';
 const AUTH_URL = 'http://localhost:5000/api/auth/login';
 
 let adminToken = '';
+let passed = 0;
+let failed = 0;
+
+const TEST_LOAN_ID = 19;
 
 async function loginAsAdmin() {
     console.log('\n========== ADMIN LOGIN ==========');
@@ -23,11 +27,12 @@ async function loginAsAdmin() {
     const data = await response.json();
 
     if (!response.ok || !data.token) {
-        throw new Error('ADMIN login failed: ' + JSON.stringify(data));
+        throw new Error('ADMIN login failed.');
     }
 
     adminToken = data.token;
-    console.log('ADMIN authentication successful.');
+    console.log('PASS: ADMIN authentication successful.');
+    passed++;
 }
 
 async function runTest(name, loanId, expectedStatus) {
@@ -40,7 +45,7 @@ async function runTest(name, loanId, expectedStatus) {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${adminToken}`
+                    Authorization: `Bearer ${adminToken}`
                 }
             }
         );
@@ -52,14 +57,15 @@ async function runTest(name, loanId, expectedStatus) {
 
         if (response.status === expectedStatus) {
             console.log('PASS:', name);
+            passed++;
         } else {
             console.log('FAIL:', name);
+            failed++;
         }
 
-        return data;
-
     } catch (error) {
-        console.error('Test error:', error.message);
+        console.error('FAIL:', error.message);
+        failed++;
     }
 }
 
@@ -67,17 +73,17 @@ async function runAllTests() {
     try {
         await loginAsAdmin();
 
-        // TEST 1: Successfully return an active loan (Loan ID 10)
+        // TEST 1: Successfully return active loan
         await runTest(
             'TEST 1: SUCCESSFUL BOOK RETURN',
-            10,
+            TEST_LOAN_ID,
             200
         );
 
-        // TEST 2: Attempt to return the same book again
+        // TEST 2: Attempt to return the same loan again
         await runTest(
             'TEST 2: ALREADY RETURNED BOOK',
-            10,
+            TEST_LOAN_ID,
             409
         );
 
@@ -95,10 +101,18 @@ async function runAllTests() {
             400
         );
 
-        console.log('\n========== ALL RETURN TESTS EXECUTED ==========');
-
     } catch (error) {
         console.error('Test execution failed:', error.message);
+        failed++;
+    }
+
+    console.log('\n========== FINAL RETURN TEST RESULT ==========');
+    console.log(`Passed: ${passed}`);
+    console.log(`Failed: ${failed}`);
+    console.log(`Total: ${passed + failed}`);
+
+    if (failed > 0) {
+        process.exitCode = 1;
     }
 }
 

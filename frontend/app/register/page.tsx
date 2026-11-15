@@ -81,6 +81,7 @@ export default function MemberRegister() {
     <main className="flex min-h-screen items-center justify-center bg-slate-100 px-5 py-10">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl">
 
+        {/* Library Logo and Heading */}
         <div className="mb-8 text-center">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-950 text-2xl text-white">
             📚
@@ -99,15 +100,18 @@ export default function MemberRegister() {
           </p>
         </div>
 
+        {/* Member Registration Form */}
         <form onSubmit={handleRegister} className="space-y-4">
 
           <div>
             <label className="mb-2 block text-sm font-semibold text-slate-700">
               Full Name
             </label>
+
             <input
               type="text"
               required
+              autoComplete="name"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Enter your registered full name"
@@ -119,9 +123,11 @@ export default function MemberRegister() {
             <label className="mb-2 block text-sm font-semibold text-slate-700">
               Email Address
             </label>
+
             <input
               type="email"
               required
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your registered library email"
@@ -133,9 +139,12 @@ export default function MemberRegister() {
             <label className="mb-2 block text-sm font-semibold text-slate-700">
               Password
             </label>
+
             <input
               type="password"
               required
+              minLength={8}
+              autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimum 8 characters"
@@ -147,9 +156,12 @@ export default function MemberRegister() {
             <label className="mb-2 block text-sm font-semibold text-slate-700">
               Confirm Password
             </label>
+
             <input
               type="password"
               required
+              minLength={8}
+              autoComplete="new-password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Re-enter your password"
@@ -179,6 +191,7 @@ export default function MemberRegister() {
 
         </form>
 
+        {/* Footer */}
         <p className="mt-6 text-center text-sm text-slate-600">
           Already have an account?{" "}
           <Link

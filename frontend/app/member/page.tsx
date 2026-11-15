@@ -62,7 +62,7 @@ type Section =
   | "recommendations";
 
 function formatDate(dateString: string | null | undefined): string {
-  if (!dateString) return "â€”";
+  if (!dateString) return "—";
 
   const date = new Date(dateString);
 
@@ -538,7 +538,7 @@ async function handleCancelReservation(reservationId: number) {
                     >
                       <p className="font-semibold">{loan.title}</p>
                       <p className="text-sm text-slate-500">
-                        Due: {formatDate(loan.due_date)} Â· {loan.status}
+                        Due: {formatDate(loan.due_date)} · {loan.status}
                       </p>
                     </div>
                   ))
@@ -564,7 +564,7 @@ async function handleCancelReservation(reservationId: number) {
                         {reservation.title}
                       </p>
                       <p className="text-sm text-slate-500">
-                        Queue position: {reservation.queue_position ?? "â€”"}
+                        Queue position: {reservation.queue_position ?? "—"}
                       </p>
                     </div>
                   ))
@@ -780,8 +780,8 @@ async function handleCancelReservation(reservationId: number) {
 </td>
                       <td className="p-4">
                         {reservation.status === "Active"
-                          ? reservation.queue_position ?? "â€”"
-                          : "â€”"}
+                          ? reservation.queue_position ?? "—"
+                          : "—"}
                       </td>
                       <td className="p-4">
   <span
@@ -815,7 +815,7 @@ async function handleCancelReservation(reservationId: number) {
         : "Cancel"}
     </button>
   ) : (
-    <span className="text-slate-400">â€”</span>
+    <span className="text-slate-400">—</span>
   )}
 </td>
                     </tr>
